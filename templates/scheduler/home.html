@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block topbar_actions %}
+<a href="{% url 'generate' %}" class="btn btn-primary">✨ Generate Timetable</a>
+{% endblock %}
+
+{% block content %}
+<!-- Stat Cards -->
+<div class="cards-grid">
+    <div class="stat-card">
+        <div class="stat-icon purple">👨‍🏫</div>
+        <div>
+            <div class="stat-value">{{ teacher_count }}</div>
+            <div class="stat-label">Teachers</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon blue">📚</div>
+        <div>
+            <div class="stat-value">{{ subject_count }}</div>
+            <div class="stat-label">Subjects</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon green">🏫</div>
+        <div>
+            <div class="stat-value">{{ division_count }}</div>
+            <div class="stat-label">Divisions</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon orange">📋</div>
+        <div>
+            <div class="stat-value">{{ recent_runs|length }}</div>
+            <div class="stat-label">Recent Runs</div>
+        </div>
+    </div>
+</div>
+
+<div class="two-col">
+    <!-- Quick Actions -->
+    <div class="panel">
+        <div class="panel-header">⚡ Quick Actions</div>
+        <div class="panel-body" style="display:flex;flex-direction:column;gap:10px;">
+            <a href="{% url 'generate' %}" class="btn btn-primary btn-lg" style="justify-content:center">
+                ✨ Generate New Timetable
+            </a>
+            <a href="{% url 'teacher_create' %}" class="btn btn-secondary" style="justify-content:center">+ Add
+                Teacher</a>
+            <a href="{% url 'subject_create' %}" class="btn btn-secondary" style="justify-content:center">+ Add
+                Subject</a>
+            <a href="{% url 'division_create' %}" class="btn btn-secondary" style="justify-content:center">+ Add
+                Division</a>
+        </div>
+    </div>
+
+    <!-- Recent Timetable Runs -->
+    <div class="panel">
+        <div class="panel-header">
+            📋 Recent Timetable Runs
+            <a href="{% url 'timetable_list' %}" class="btn btn-secondary btn-sm">View All</a>
+        </div>
+        <div class="panel-body" style="padding:0">
+            {% if recent_runs %}
+            {% for run in recent_runs %}
+            <div class="run-card">
+                <div>
+                    {% if run.status == 'success' %}<span class="badge badge-success">Success</span>
+                    {% elif run.status == 'failed' %}<span class="badge badge-danger">Failed</span>
+                    {% else %}<span class="badge badge-warning">Pending</span>{% endif %}
+                </div>
+                <div style="flex:1">
+                    <div style="font-weight:600">Run #{{ run.pk }}</div>
+                    <div style="font-size:11px;color:var(--text-muted)">{{ run.generated_at|date:"d M Y H:i" }} • {{
+                        run.days_per_week }}d × {{ run.periods_per_day }}p</div>
+                </div>
+                {% if run.status == 'success' %}
+                <a href="{% url 'timetable_result' run.pk %}" class="btn btn-secondary btn-sm">View</a>
+                {% endif %}
+            </div>
+            {% endfor %}
+            {% else %}
+            <div class="empty-state">
+                <div class="empty-icon">📅</div>
+                <h3>No timetables yet</h3>
+                <p>Generate your first timetable to get started.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% if teacher_count == 0 or subject_count == 0 or division_count == 0 %}
+<div class="panel" style="border-color: rgba(245,158,11,0.4); background: rgba(245,158,11,0.06);">
+    <div class="panel-header" style="border-color: rgba(245,158,11,0.3);">⚠️ Setup Checklist</div>
+    <div class="panel-body" style="display:flex;flex-direction:column;gap:8px;">
+        <div style="font-size:13px;color:var(--text-secondary);margin-bottom:8px;">
+            Complete these steps before generating a timetable:
+        </div>
+        <div style="display:flex;align-items:center;gap:10px">
+            {% if subject_count > 0 %}<span style="color:var(--success)">✅</span>{% else %}<span>⬜</span>{% endif %}
+            <a href="{% url 'subject_create' %}" style="color:var(--accent-light)">Add at least one Subject</a>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px">
+            {% if teacher_count > 0 %}<span style="color:var(--success)">✅</span>{% else %}<span>⬜</span>{% endif %}
+            <a href="{% url 'teacher_create' %}" style="color:var(--accent-light)">Add at least one Teacher (assign
+                subjects)</a>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px">
+            {% if division_count > 0 %}<span style="color:var(--success)">✅</span>{% else %}<span>⬜</span>{% endif %}
+            <a href="{% url 'division_create' %}" style="color:var(--accent-light)">Add at least one Division (assign
+                subjects + teachers)</a>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

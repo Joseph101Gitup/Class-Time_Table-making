@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}{{ division }} — Assign Subjects{% endblock %}
+{% block page_title %}🏫 {{ division }} — Subject Assignments{% endblock %}
+{% block topbar_actions %}
+<a href="{% url 'division_list' %}" class="btn btn-secondary">← Back to Divisions</a>
+{% endblock %}
+
+{% block content %}
+<div class="two-col" style="align-items:start;">
+    <!-- Current Assignments -->
+    <div class="panel">
+        <div class="panel-header">Current Assignments</div>
+        {% if assignments %}
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Subject</th>
+                    <th>Teacher</th>
+                    <th>Hrs/Wk</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ds in assignments %}
+                <tr>
+                    <td>
+                        <span style="display:inline-flex;align-items:center;gap:6px;">
+                            <span
+                                style="width:10px;height:10px;border-radius:50%;background:{{ ds.subject.color }};display:inline-block;"></span>
+                            <strong>{{ ds.subject.name }}</strong>
+                        </span>
+                    </td>
+                    <td>{{ ds.teacher.name|default:"—" }}</td>
+                    <td>{{ ds.hours_per_week|default:"default" }}</td>
+                    <td>
+                        <form method="post" action="{% url 'division_subject_delete' ds.pk %}">
+                            {% csrf_token %}
+                            <button class="btn btn-danger btn-sm">Remove</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="empty-state" style="padding:24px">
+            <p>No subjects assigned yet.</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Add Assignment -->
+    <div class="panel">
+        <div class="panel-header">Add Subject + Teacher</div>
+        <div class="panel-body">
+            <form method="post">
+                {% csrf_token %}
+                {% for field in form %}
+                <div class="form-group">
+                    <label class="form-label">{{ field.label }}</label>
+                    {{ field }}
+                    {% for error in field.errors %}<div style="color:#f87171;font-size:12px;margin-top:4px;">{{ error }}
+                    </div>{% endfor %}
+                </div>
+                {% endfor %}
+                <div class="form-hint" style="margin-bottom:12px;">
+                    Hours/week = 0 uses the subject's default. The assigned teacher must have this subject in their
+                    profile.
+                </div>
+                <button type="submit" class="btn btn-primary">+ Add Assignment</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

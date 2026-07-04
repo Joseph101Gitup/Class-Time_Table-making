@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Subjects{% endblock %}
+{% block page_title %}📚 Subjects{% endblock %}
+{% block topbar_actions %}
+<a href="{% url 'subject_create' %}" class="btn btn-primary">+ Add Subject</a>
+{% endblock %}
+
+{% block content %}
+<div class="panel">
+    {% if subjects %}
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Color</th>
+                <th>Name</th>
+                <th>Code</th>
+                <th>Hours/Week</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for subject in subjects %}
+            <tr>
+                <td><span
+                        style="display:inline-block;width:20px;height:20px;border-radius:50%;background:{{ subject.color }}"></span>
+                </td>
+                <td><strong>{{ subject.name }}</strong></td>
+                <td><code style="font-size:12px;color:var(--text-muted)">{{ subject.code|default:"—" }}</code></td>
+                <td>{{ subject.hours_per_week }} hrs</td>
+                <td>
+                    <div style="display:flex;gap:6px;">
+                        <a href="{% url 'subject_edit' subject.pk %}" class="btn btn-secondary btn-sm">Edit</a>
+                        <a href="{% url 'subject_delete' subject.pk %}" class="btn btn-danger btn-sm">Delete</a>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-icon">📚</div>
+        <h3>No subjects yet</h3>
+        <p>Add the subjects taught at your school.</p>
+        <a href="{% url 'subject_create' %}" class="btn btn-primary">+ Add Subject</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

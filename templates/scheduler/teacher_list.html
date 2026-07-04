@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Teachers{% endblock %}
+{% block page_title %}👨‍🏫 Teachers{% endblock %}
+{% block topbar_actions %}
+<a href="{% url 'teacher_create' %}" class="btn btn-primary">+ Add Teacher</a>
+{% endblock %}
+
+{% block content %}
+<div class="panel">
+    {% if teachers %}
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Subjects</th>
+                <th>Free Hours</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for teacher in teachers %}
+            <tr>
+                <td><strong>{{ teacher.name }}</strong></td>
+                <td>
+                    {% for subj in teacher.subjects.all %}
+                    <span
+                        style="display:inline-flex;align-items:center;margin-right:6px;background:{{ subj.color }}22;color:{{ subj.color }};padding:2px 8px;border-radius:12px;font-size:11px;font-weight:600;margin-bottom:3px;">
+                        {{ subj.name }}
+                    </span>
+                    {% empty %}<span style="color:var(--text-muted);font-size:12px">None assigned</span>
+                    {% endfor %}
+                </td>
+                <td>
+                    {% with fh=teacher.get_free_hours %}
+                    {% if fh %}
+                    <span style="font-size:11px;color:var(--text-muted)">Configured ✓</span>
+                    {% else %}
+                    <span style="font-size:11px;color:var(--text-muted)">No restrictions</span>
+                    {% endif %}
+                    {% endwith %}
+                </td>
+                <td>
+                    <div style="display:flex;gap:6px;">
+                        <a href="{% url 'teacher_edit' teacher.pk %}" class="btn btn-secondary btn-sm">Edit</a>
+                        <a href="{% url 'teacher_delete' teacher.pk %}" class="btn btn-danger btn-sm">Delete</a>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-icon">👨‍🏫</div>
+        <h3>No teachers yet</h3>
+        <p>Add teachers and assign them subjects to get started.</p>
+        <a href="{% url 'teacher_create' %}" class="btn btn-primary">+ Add Teacher</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

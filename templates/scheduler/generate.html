@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Generate Timetable{% endblock %}
+{% block page_title %}✨ Generate Timetable{% endblock %}
+
+{% block content %}
+<form method="post" id="generate-form">
+    {% csrf_token %}
+
+    <!-- Section 1: Generation Parameters -->
+    <div class="generate-section">
+        <h3>⚙️ Generation Parameters</h3>
+        <p>Configure the basic structure of the timetable.</p>
+
+        <div class="two-col">
+            <div class="form-group">
+                <label class="form-label">Periods per Day</label>
+                {{ form.periods_per_day }}
+                <div class="form-hint">How many class periods in each school day (1–12).</div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Working Days</label>
+                <ul class="day-checkboxes">
+                    {% for value, label in form.fields.selected_days.choices %}
+                    <li>
+                        <label>
+                            <input type="checkbox" name="selected_days" value="{{ value }}" class="day-cb" {% if
+                                value=='MON' or value=='TUE' or value=='WED' or value=='THU' or value=='FRI' %}checked{%
+                                endif %}>
+                            {{ label }}
+                        </label>
+                    </li>
+                    {% endfor %}
+                </ul>
+                <div class="form-hint">Choose which days to schedule.</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Section 2: Teacher Free Hours -->
+    <div class="generate-section">
+        <h3>🚫 Teacher Availability Constraints <span
+                style="font-size:12px;font-weight:400;color:var(--text-muted)">(optional)</span></h3>
+        <p>Check the periods when a teacher is <strong style="color:#f87171">unavailable</strong>. The generator will
+            skip these slots.</p>
+
+        {% if teachers %}
+        <div id="matrix-container" style="overflow-x:auto;"></div>
+        {% else %}
+        <div
+            style="color:var(--text-muted);font-size:13px;padding:12px;background:rgba(255,255,255,0.03);border-radius:8px;">
+            No teachers added yet. <a href="{% url 'teacher_create' %}" style="color:var(--accent-light)">Add
+                teachers</a> to configure availability.
+        </div>
+        {% endif %}
+
+        <input type="hidden" name="free_hours_data" id="id_free_hours_data" value="{}">
+    </div>
+
+    <!-- Submit -->
+    <div style="display:flex;align-items:center;gap:12px;">
+        <button type="submit" class="btn btn-primary btn-lg" id="generate-btn">
+            ✨ Generate Timetable
+        </button>
+        <a href="{% url 'home' %}" class="btn btn-secondary">Cancel</a>
+        <span style="font-size:12px;color:var(--text-muted)">Generates a complete conflict-free timetable.</span>
+    </div>
+</form>
+
+<script>
+    // Teacher data passed from Django
+    const TEACHERS = [
+        {% for teacher in teachers %}{ id: { { teacher.id } }, name: "{{ teacher.name|escapejs }}", freeHours: { { teacher.free_hours_json } } } {% if not forloop.last %}, {% endif %}
+    {% endfor %}
+];
+    const DAY_LABELS = { MON: 'Monday', TUE: 'Tuesday', WED: 'Wednesday', THU: 'Thursday', FRI: 'Friday', SAT: 'Saturday' };
+</script>
+<script src="{% static 'js/generate.js' %}"></script>
+{% endblock %}

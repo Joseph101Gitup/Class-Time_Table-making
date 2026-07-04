@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Confirm Delete{% endblock %}
+{% block page_title %}Confirm Delete{% endblock %}
+
+{% block content %}
+<div style="max-width:480px;">
+    <div class="panel" style="border-color:rgba(239,68,68,0.3);">
+        <div class="panel-header" style="border-color:rgba(239,68,68,0.3);color:#f87171;">⚠️ Delete {{ type }}?</div>
+        <div class="panel-body">
+            <p style="margin-bottom:20px;color:var(--text-secondary);">
+                Are you sure you want to delete <strong style="color:var(--text-primary)">{{ obj }}</strong>?
+                This action cannot be undone.
+            </p>
+            <form method="post">
+                {% csrf_token %}
+                <div style="display:flex;gap:10px;">
+                    <button type="submit" class="btn btn-danger">🗑 Yes, Delete</button>
+                    <a href="javascript:history.back()" class="btn btn-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

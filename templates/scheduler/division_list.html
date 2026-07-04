@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Divisions{% endblock %}
+{% block page_title %}🏫 Divisions{% endblock %}
+{% block topbar_actions %}
+<a href="{% url 'division_create' %}" class="btn btn-primary">+ Add Division</a>
+{% endblock %}
+
+{% block content %}
+<div class="panel">
+    {% if divisions %}
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Division</th>
+                <th>Grade</th>
+                <th>Subjects Assigned</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for division in divisions %}
+            <tr>
+                <td><strong>{{ division.name }}</strong></td>
+                <td>{{ division.grade }}</td>
+                <td>
+                    {% for ds in division.divisionsubject_set.all %}
+                    <div style="font-size:12px;margin-bottom:3px;">
+                        <span style="color:{{ ds.subject.color }};font-weight:600">{{ ds.subject.name }}</span>
+                        <span style="color:var(--text-muted)"> — {{ ds.teacher.name|default:"No teacher" }}</span>
+                    </div>
+                    {% empty %}
+                    <span style="color:var(--text-muted);font-size:12px">No subjects assigned</span>
+                    {% endfor %}
+                </td>
+                <td>
+                    <div style="display:flex;gap:6px;">
+                        <a href="{% url 'division_subjects' division.pk %}" class="btn btn-primary btn-sm">Assign
+                            Subjects</a>
+                        <a href="{% url 'division_edit' division.pk %}" class="btn btn-secondary btn-sm">Edit</a>
+                        <a href="{% url 'division_delete' division.pk %}" class="btn btn-danger btn-sm">Delete</a>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-icon">🏫</div>
+        <h3>No divisions yet</h3>
+        <p>Add divisions (class sections) to schedule.</p>
+        <a href="{% url 'division_create' %}" class="btn btn-primary">+ Add Division</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

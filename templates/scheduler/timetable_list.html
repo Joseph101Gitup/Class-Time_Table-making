@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Timetable Runs{% endblock %}
+{% block page_title %}📋 Timetable History{% endblock %}
+{% block topbar_actions %}
+<a href="{% url 'generate' %}" class="btn btn-primary">✨ Generate New</a>
+{% endblock %}
+
+{% block content %}
+<div class="panel">
+    <div class="panel-header">All Generation Runs</div>
+    {% if runs %}
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Run #</th>
+                <th>Status</th>
+                <th>Days × Periods</th>
+                <th>Days</th>
+                <th>Generated At</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for run in runs %}
+            <tr>
+                <td><strong>#{{ run.pk }}</strong></td>
+                <td>
+                    {% if run.status == 'success' %}<span class="badge badge-success">Success</span>
+                    {% elif run.status == 'failed' %}<span class="badge badge-danger">Failed</span>
+                    {% else %}<span class="badge badge-warning">Pending</span>{% endif %}
+                </td>
+                <td>{{ run.days_per_week }}d × {{ run.periods_per_day }}p</td>
+                <td style="font-size:11px;color:var(--text-muted)">{{ run.selected_days }}</td>
+                <td style="font-size:12px;color:var(--text-secondary)">{{ run.generated_at|date:"d M Y H:i" }}</td>
+                <td>
+                    <div style="display:flex;gap:6px;">
+                        {% if run.status == 'success' %}
+                        <a href="{% url 'timetable_result' run.pk %}" class="btn btn-secondary btn-sm">View</a>
+                        {% endif %}
+                        {% if run.error_message %}
+                        <span title="{{ run.error_message }}" class="btn btn-danger btn-sm" style="cursor:help">Error
+                            ⓘ</span>
+                        {% endif %}
+                        <form method="post" action="{% url 'timetable_delete' run.pk %}"
+                            onsubmit="return confirm('Delete run #{{ run.pk }}?')">
+                            {% csrf_token %}
+                            <button class="btn btn-danger btn-sm">Delete</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-icon">📅</div>
+        <h3>No timetables generated yet</h3>
+        <p>Click "Generate New" to create your first timetable.</p>
+        <a href="{% url 'generate' %}" class="btn btn-primary">✨ Generate</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

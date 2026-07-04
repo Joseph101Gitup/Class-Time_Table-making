@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% load scheduler_tags %}
+{% block title %}Timetable #{{ run.pk }}{% endblock %}
+{% block page_title %}📋 Timetable — Run #{{ run.pk }}{% endblock %}
+
+{% block topbar_actions %}
+<a href="{% url 'generate' %}" class="btn btn-primary">✨ New Generation</a>
+<a href="{% url 'timetable_list' %}" class="btn btn-secondary">All Runs</a>
+{% endblock %}
+
+{% block content %}
+
+<!-- Run summary bar -->
+<div class="panel" style="margin-bottom:20px;">
+    <div class="panel-body" style="display:flex;align-items:center;gap:24px;flex-wrap:wrap;padding:16px 20px;">
+        <div>
+            <span class="badge badge-success">✅ Generated</span>
+        </div>
+        <div style="font-size:13px;color:var(--text-secondary)">
+            📅 <strong style="color:var(--text-primary)">{{ run.days_per_week }}</strong> days ×
+            <strong style="color:var(--text-primary)">{{ run.periods_per_day }}</strong> periods
+        </div>
+        <div style="font-size:13px;color:var(--text-secondary)">
+            🕐 Generated: <strong style="color:var(--text-primary)">{{ run.generated_at|date:"d M Y H:i" }}</strong>
+        </div>
+        <div style="font-size:13px;color:var(--text-secondary)">
+            📊 <strong style="color:var(--text-primary)">{{ entry_count }}</strong> timetable entries
+        </div>
+        <form method="post" action="{% url 'timetable_delete' run.pk %}" style="margin-left:auto;"
+            onsubmit="return confirm('Delete this run?')">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger btn-sm">🗑 Delete Run</button>
+        </form>
+    </div>
+</div>
+
+{% if divisions %}
+<!-- Division Tabs -->
+<div class="division-tabs" id="divisionTabs">
+    {% for division in divisions %}
+    <button class="tab-btn {% if forloop.first %}active{% endif %}" onclick="showDivision('div-{{ division.pk }}')"
+        id="tab-div-{{ division.pk }}">
+        {{ division }}
+    </button>
+    {% endfor %}
+</div>
+
+<!-- Timetable Grids per Division -->
+{% for division in divisions %}
+<div id="div-{{ division.pk }}" class="division-table {% if not forloop.first %}hidden{% endif %}">
+    <div class="panel">
+        <div class="panel-header">
+            🏫 {{ division }} — Weekly Timetable
+        </div>
+        <div class="timetable-grid-wrap" style="padding:0;">
+            <table class="timetable-grid">
+                <thead>
+                    <tr>
+                        <th style="min-width:80px">Period</th>
+                        {% for day in days %}
+                        <th>{{ day_labels|get_item:day|default:day }}</th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for period in periods %}
+                    <tr>
+                        <td class="cell-period-label">Period {{ period }}</td>
+                        {% for day in days %}
+                        {% with entry=grids|get_nested:division|get_item:day|get_item:period %}
+                        <td>
+                            {% if entry %}
+                            <div class="timetable-cell"
+                                style="background:{{ entry.subject.color }}22; border-left: 3px solid {{ entry.subject.color }}">
+                                <span class="cell-subject" style="color:{{ entry.subject.color }}">{{ entry.subject.name
+                                    }}</span>
+                                <span class="cell-teacher">{{ entry.teacher.name }}</span>
+                            </div>
+                            {% else %}
+                            <span class="cell-free">—</span>
+                            {% endif %}
+                        </td>
+                        {% endwith %}
+                        {% endfor %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+{% else %}
+<div class="empty-state">
+    <div class="empty-icon">📭</div>
+    <h3>No entries in this run</h3>
+    <p>The generation succeeded but produced no entries. Check your division-subject-teacher assignments.</p>
+</div>
+{% endif %}
+
+<style>
+    .hidden {
+        display: none;
+    }
+</style>
+
+<script>
+    function showDivision(id) {
+        document.querySelectorAll('.division-table').forEach(el => el.classList.add('hidden'));
+        document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+        document.getElementById(id).classList.remove('hidden');
+        document.getElementById('tab-' + id).classList.add('active');
+    }
+</script>
+{% endblock %}
